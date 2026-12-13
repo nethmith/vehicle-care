@@ -24,8 +24,28 @@ func healthHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func vehiclesHandler(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(vehicles)
+	switch r.Method {
+	case http.MethodGet:
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(vehicles)
+	case http.MethodPost:
+		var v Vehicle
+		err := json.NewDecoder(r.Body).Decode(&v)
+		if err != nil {
+			http.Error(w, "invaild JSON", http.StatusBadRequest)
+			return
+		}
+		if v.Plate == "" {
+			http.Error(w, "plate is required", http.StatusBadRequest)
+			return
+		}
+		vehicles = append(vehicles, v)
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusCreated)
+		json.NewEncoder(w).Encode(v)
+	default:
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+	}
 }
 
 func main() {
