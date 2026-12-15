@@ -49,6 +49,8 @@ The server listens on `http://localhost:8080`.
 |---|---|---|
 | `GET` | `/health` | Health check, returns a plain text message |
 | `GET` | `/vehicles` | Returns all vehicles as JSON |
+| `POST` | `/vehicles` | Adds a vehicle (JSON body). Returns `201`, or `400` if the JSON is invalid or `plate` is missing |
+| `GET` | `/vehicles/{plate}` | Returns one vehicle, or `404` if not found |
 
 Example response for `GET /vehicles`:
 
@@ -65,8 +67,8 @@ Vehicles are currently kept in memory (a Go slice). A database comes later.
 
 - [x] `GET /health`
 - [x] `GET /vehicles` returning JSON
-- [ ] `POST /vehicles` to add a vehicle
-- [ ] Get, update and delete a single vehicle
+- [x] `POST /vehicles` to add a vehicle
+- [x] `GET /vehicles/{plate}` to get one vehicle
 - [ ] PostgreSQL storage
 - [ ] Dockerfile and deploy to Cloud Run
 - [ ] reminder-service and notification-service
