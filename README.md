@@ -51,6 +51,7 @@ The server listens on `http://localhost:8080`.
 | `GET` | `/vehicles` | Returns all vehicles as JSON |
 | `POST` | `/vehicles` | Adds a vehicle (JSON body). Returns `201`, or `400` if the JSON is invalid or `plate` is missing |
 | `GET` | `/vehicles/{plate}` | Returns one vehicle, or `404` if not found |
+| `DELETE` | `/vehicles/{plate}` | Deletes a vehicle. Returns `204`, or `404` if not found |
 
 Example response for `GET /vehicles`:
 
@@ -69,6 +70,8 @@ Vehicles are currently kept in memory (a Go slice). A database comes later.
 - [x] `GET /vehicles` returning JSON
 - [x] `POST /vehicles` to add a vehicle
 - [x] `GET /vehicles/{plate}` to get one vehicle
+- [x] `DELETE /vehicles/{plate}`
+- [ ] `PUT /vehicles/{plate}` to update a vehicle
 - [ ] PostgreSQL storage
 - [ ] Dockerfile and deploy to Cloud Run
 - [ ] reminder-service and notification-service

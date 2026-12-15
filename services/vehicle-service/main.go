@@ -57,11 +57,24 @@ func getVehicle(w http.ResponseWriter, r *http.Request) {
 	http.Error(w, "vehicle not found", http.StatusNotFound)
 }
 
+func deleteVehicle(w http.ResponseWriter, r *http.Request) {
+	plate := r.PathValue("plate")
+	for i, v := range vehicles {
+		if v.Plate == plate {
+			vehicles = append(vehicles[:i], vehicles[i+1:]...)
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+	}
+	http.Error(w, "vehicle not found", http.StatusNotFound)
+}
+
 func main() {
 	http.HandleFunc("GET /health", healthHandler)
 	http.HandleFunc("GET /vehicles", listVehicles)
 	http.HandleFunc("POST /vehicles", createVehicle)
 	http.HandleFunc("GET /vehicles/{plate}", getVehicle)
+	http.HandleFunc("DELETE /vehicles/{plate}", deleteVehicle)
 
 	log.Println("vehicle-service listening on http://localhost:8080")
 	log.Fatal(http.ListenAndServe(":8080", nil))
