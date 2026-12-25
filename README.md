@@ -17,7 +17,7 @@ Flutter app  ──►  vehicle-service  ──►  Cloud SQL (PostgreSQL)
 | `services/reminder-service` | Go, Cloud Scheduler | ⏳ Planned |
 | `services/notification-service` | Go, Pub/Sub | ⏳ Planned |
 | `app/` | Flutter | ⏳ Planned |
-| `infra/` | Docker, Cloud Run, Cloud SQL, CI/CD | ⏳ Planned |
+| `infra/` | Docker Compose (PostgreSQL) ✅, Cloud Run, Cloud SQL, CI/CD ⏳ | 🚧 In progress |
 
 ## Repository Layout
 
@@ -26,7 +26,7 @@ vehicle-care/
 ├── services/
 │   └── vehicle-service/    # Go service (own go.mod)
 ├── app/                    # Flutter app (planned)
-├── infra/                  # Deployment config (planned)
+├── infra/                  # docker-compose.yml and init.sql for local PostgreSQL
 └── README.md
 ```
 
@@ -35,6 +35,8 @@ Each Go service is its own module with its own `go.mod`.
 ## vehicle-service
 
 ### Run
+
+Start PostgreSQL first (see [Database](#database)), then:
 
 ```powershell
 cd services\vehicle-service
@@ -49,7 +51,7 @@ The server listens on `http://localhost:8080`.
 |---|---|---|
 | `GET` | `/health` | Health check, returns a plain text message |
 | `GET` | `/vehicles` | Returns all vehicles as JSON |
-| `POST` | `/vehicles` | Adds a vehicle (JSON body). Returns `201`, or `400` if the JSON is invalid or `plate` is missing |
+| `POST` | `/vehicles` | Adds a vehicle (JSON body). Returns `201`, `400` if the JSON is invalid or `plate` is missing, or `409` if the plate already exists |
 | `GET` | `/vehicles/{plate}` | Returns one vehicle, or `404` if not found |
 | `DELETE` | `/vehicles/{plate}` | Deletes a vehicle. Returns `204`, or `404` if not found |
 
@@ -62,7 +64,22 @@ Example response for `GET /vehicles`:
 ]
 ```
 
-Vehicles are currently kept in memory (a Go slice). A database comes later.
+### Database
+
+Vehicles are stored in PostgreSQL, which runs in Docker (requires Docker Desktop). The `vehicles` table and two sample rows are created from `infra/init.sql` the first time the container starts.
+
+```powershell
+cd infra
+docker compose up -d
+```
+
+The database listens on port **5433** (5432 is often used by a local Postgres install). The service connects with a local development URL by default. Override it with the `DATABASE_URL` environment variable:
+
+```
+postgres://vehicle:vehicle_dev_pw@localhost:5433/vehiclecare
+```
+
+The credentials above are for local development only.
 
 ## Roadmap
 
@@ -71,8 +88,8 @@ Vehicles are currently kept in memory (a Go slice). A database comes later.
 - [x] `POST /vehicles` to add a vehicle
 - [x] `GET /vehicles/{plate}` to get one vehicle
 - [x] `DELETE /vehicles/{plate}`
+- [x] PostgreSQL storage (Docker Compose, `pgx`)
 - [ ] `PUT /vehicles/{plate}` to update a vehicle
-- [ ] PostgreSQL storage
 - [ ] Dockerfile and deploy to Cloud Run
 - [ ] reminder-service and notification-service
 - [ ] Flutter app
