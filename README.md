@@ -13,7 +13,7 @@ Flutter app  ──►  vehicle-service  ──►  Cloud SQL (PostgreSQL)
 
 | Part | Tech | Status |
 |---|---|---|
-| `services/vehicle-service` | Go, `net/http` | 🚧 In progress |
+| `services/vehicle-service` | Go, `net/http`, PostgreSQL (`pgx`) | ✅ CRUD complete |
 | `services/reminder-service` | Go, Cloud Scheduler | ⏳ Planned |
 | `services/notification-service` | Go, Pub/Sub | ⏳ Planned |
 | `app/` | Flutter | ⏳ Planned |
