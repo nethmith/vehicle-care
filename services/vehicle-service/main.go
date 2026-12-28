@@ -112,6 +112,38 @@ func (s *Server) getVehicle(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(v)
 }
 
+func (s *Server) updateVehicle(w http.ResponseWriter, r *http.Request) {
+	plate := r.PathValue("plate")
+
+	var v Vehicle
+	err := json.NewDecoder(r.Body).Decode(&v)
+	if err != nil {
+		http.Error(w, "invalid JSON", http.StatusBadRequest)
+		return
+	}
+	if v.Plate != "" && v.Plate != plate {
+		http.Error(w, "plate in body does not match the URL", http.StatusBadRequest)
+		return
+	}
+	v.Plate = plate
+
+	result, err := s.db.Exec(r.Context(),
+		"UPDATE vehicles SET make = $2, model = $3, mileage = $4 WHERE plate = $1",
+		v.Plate, v.Make, v.Model, v.Mileage)
+	if err != nil {
+		log.Println("update vehicle:", err)
+		http.Error(w, "database error", http.StatusInternalServerError)
+		return
+	}
+	if result.RowsAffected() == 0 {
+		http.Error(w, "vehicle not found", http.StatusNotFound)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(v)
+}
+
 func (s *Server) deleteVehicle(w http.ResponseWriter, r *http.Request) {
 	plate := r.PathValue("plate")
 
@@ -152,6 +184,7 @@ func main() {
 	http.HandleFunc("GET /vehicles", s.listVehicles)
 	http.HandleFunc("POST /vehicles", s.createVehicle)
 	http.HandleFunc("GET /vehicles/{plate}", s.getVehicle)
+	http.HandleFunc("PUT /vehicles/{plate}", s.updateVehicle)
 	http.HandleFunc("DELETE /vehicles/{plate}", s.deleteVehicle)
 
 	log.Println("vehicle-service listening on http://localhost:8080")

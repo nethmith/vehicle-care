@@ -53,6 +53,7 @@ The server listens on `http://localhost:8080`.
 | `GET` | `/vehicles` | Returns all vehicles as JSON |
 | `POST` | `/vehicles` | Adds a vehicle (JSON body). Returns `201`, `400` if the JSON is invalid or `plate` is missing, or `409` if the plate already exists |
 | `GET` | `/vehicles/{plate}` | Returns one vehicle, or `404` if not found |
+| `PUT` | `/vehicles/{plate}` | Updates make, model and mileage (JSON body). Returns `200`, `400` if the JSON is invalid or the body `plate` differs from the URL, or `404` if not found |
 | `DELETE` | `/vehicles/{plate}` | Deletes a vehicle. Returns `204`, or `404` if not found |
 
 Example response for `GET /vehicles`:
@@ -89,7 +90,7 @@ The credentials above are for local development only.
 - [x] `GET /vehicles/{plate}` to get one vehicle
 - [x] `DELETE /vehicles/{plate}`
 - [x] PostgreSQL storage (Docker Compose, `pgx`)
-- [ ] `PUT /vehicles/{plate}` to update a vehicle
+- [x] `PUT /vehicles/{plate}` to update a vehicle
 - [ ] Dockerfile and deploy to Cloud Run
 - [ ] reminder-service and notification-service
 - [ ] Flutter app
