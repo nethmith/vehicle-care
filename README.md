@@ -55,6 +55,9 @@ The server listens on `http://localhost:8080`.
 | `GET` | `/vehicles/{plate}` | Returns one vehicle, or `404` if not found |
 | `PUT` | `/vehicles/{plate}` | Updates make, model and mileage (JSON body). Returns `200`, `400` if the JSON is invalid or the body `plate` differs from the URL, or `404` if not found |
 | `DELETE` | `/vehicles/{plate}` | Deletes a vehicle. Returns `204`, or `404` if not found |
+| `GET` | `/vehicles/{plate}/documents` | Lists a vehicle's documents with `days_left`, soonest expiry first |
+| `POST` | `/vehicles/{plate}/documents` | Adds a document: `doc_type` (`revenue_license`, `insurance` or `emission_test`) and `expiry_date` (`YYYY-MM-DD`). Returns `201`, `400` for bad input, or `404` if the vehicle does not exist |
+| `GET` | `/documents/expiring?days=30` | Documents expiring within N days (default 30), including ones that already expired (negative `days_left`) |
 
 Example response for `GET /vehicles`:
 
@@ -67,7 +70,7 @@ Example response for `GET /vehicles`:
 
 ### Database
 
-Vehicles are stored in PostgreSQL, which runs in Docker (requires Docker Desktop). The `vehicles` table and two sample rows are created from `infra/init.sql` the first time the container starts.
+Vehicles are stored in PostgreSQL, which runs in Docker (requires Docker Desktop). The `vehicles` and `documents` tables and some sample rows are created from `infra/init.sql` the first time the container starts.
 
 ```powershell
 cd infra
@@ -103,6 +106,7 @@ The container reads `PORT` (default `8080`) and `DATABASE_URL` from the environm
 - [x] `DELETE /vehicles/{plate}`
 - [x] PostgreSQL storage (Docker Compose, `pgx`)
 - [x] `PUT /vehicles/{plate}` to update a vehicle
+- [x] Vehicle documents with expiry dates (`documents` table, expiring-soon query)
 - [x] Dockerfile for vehicle-service
 - [ ] Deploy to Cloud Run
 - [ ] reminder-service and notification-service

@@ -186,6 +186,9 @@ func main() {
 	http.HandleFunc("GET /vehicles/{plate}", s.getVehicle)
 	http.HandleFunc("PUT /vehicles/{plate}", s.updateVehicle)
 	http.HandleFunc("DELETE /vehicles/{plate}", s.deleteVehicle)
+	http.HandleFunc("GET /vehicles/{plate}/documents", s.listDocuments)
+	http.HandleFunc("POST /vehicles/{plate}/documents", s.createDocument)
+	http.HandleFunc("GET /documents/expiring", s.expiringDocuments)
 
 	port := os.Getenv("PORT")
 	if port == "" {
