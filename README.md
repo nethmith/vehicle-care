@@ -82,6 +82,18 @@ postgres://vehicle:vehicle_dev_pw@localhost:5433/vehiclecare
 
 The credentials above are for local development only.
 
+### Docker
+
+Build and run the service as a container (the database container must already be running):
+
+```powershell
+cd services\vehicle-service
+docker build -t vehicle-service:local .
+docker run --rm -p 8080:8080 -e "DATABASE_URL=postgres://vehicle:vehicle_dev_pw@host.docker.internal:5433/vehiclecare" vehicle-service:local
+```
+
+The container reads `PORT` (default `8080`) and `DATABASE_URL` from the environment. `host.docker.internal` lets the container reach the database port published on the host. The Dockerfile uses a multi-stage build and a distroless runtime image (about 30 MB).
+
 ## Roadmap
 
 - [x] `GET /health`
@@ -91,7 +103,8 @@ The credentials above are for local development only.
 - [x] `DELETE /vehicles/{plate}`
 - [x] PostgreSQL storage (Docker Compose, `pgx`)
 - [x] `PUT /vehicles/{plate}` to update a vehicle
-- [ ] Dockerfile and deploy to Cloud Run
+- [x] Dockerfile for vehicle-service
+- [ ] Deploy to Cloud Run
 - [ ] reminder-service and notification-service
 - [ ] Flutter app
 - [ ] CI/CD with GitHub Actions

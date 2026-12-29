@@ -187,6 +187,10 @@ func main() {
 	http.HandleFunc("PUT /vehicles/{plate}", s.updateVehicle)
 	http.HandleFunc("DELETE /vehicles/{plate}", s.deleteVehicle)
 
-	log.Println("vehicle-service listening on http://localhost:8080")
-	log.Fatal(http.ListenAndServe(":8080", nil))
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+	log.Println("vehicle-service listening on port " + port)
+	log.Fatal(http.ListenAndServe(":"+port, nil))
 }
